@@ -28,6 +28,14 @@ const LANGUAGES = [
 const API_URL =
   "https://okaforpascal40--baobabai-api-fastapi-app.modal.run/chat";
 
+const ERROR_MSG =
+  "BaobabAI is waking up... please try again in a moment 🌿";
+const WELCOME_MSG =
+  "Ndewo! I am BaobabAI — Africa's first continental AI. Send me a message in any of the 20 African languages.";
+
+const MONO = "var(--font-space-mono), ui-monospace, monospace";
+const SANS = "var(--font-inter), system-ui, sans-serif";
+
 type Message = {
   role: "user" | "assistant";
   content: string;
@@ -36,21 +44,19 @@ type Message = {
 export default function Page() {
   const [language, setLanguage] = useState("Nigerian Pidgin");
   const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "assistant",
-      content: "Ndewo! I am BaobabAI. Talk to me in any African language.",
-    },
+    { role: "assistant", content: WELCOME_MSG },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [hoveredPill, setHoveredPill] = useState<string | null>(null);
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
-    });
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
   async function sendMessage() {
@@ -77,13 +83,12 @@ export default function Page() {
       const reply =
         typeof data?.response === "string" && data.response.trim().length > 0
           ? data.response
-          : "BaobabAI is sleeping, try again";
-
+          : ERROR_MSG;
       setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "BaobabAI is sleeping, try again" },
+        { role: "assistant", content: ERROR_MSG },
       ]);
     } finally {
       setLoading(false);
@@ -99,127 +104,319 @@ export default function Page() {
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-screen bg-[#050e07] text-white">
-      {/* Header */}
-      <header className="border-b border-white/5 px-4 sm:px-6 py-4">
-        <div className="mx-auto w-full max-w-3xl flex items-center justify-between">
-          <h1
-            className="text-xl sm:text-2xl font-bold tracking-tight"
-            style={{ fontFamily: "var(--font-space-mono)" }}
-          >
-            Baobab<span style={{ color: "#2ecc71" }}>AI</span>
-          </h1>
-          <div className="flex items-center gap-2">
-            <span
-              className="inline-block w-2.5 h-2.5 rounded-full pulse-dot"
-              style={{ backgroundColor: "#2ecc71" }}
-            />
-            <span
-              className="text-xs tracking-[0.2em] text-white/70"
-              style={{ fontFamily: "var(--font-space-mono)" }}
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100vh",
+        width: "100%",
+        background: "#050e07",
+        color: "#ffffff",
+        fontFamily: SANS,
+      }}
+    >
+      {/* HEADER */}
+      <header
+        style={{
+          height: 60,
+          flexShrink: 0,
+          background: "#050e07",
+          borderBottom: "1px solid rgba(46,204,113,0.15)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 700,
+            margin: "0 auto",
+            height: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0 16px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: "50%",
+                background: "#2ecc71",
+                color: "#050e07",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontFamily: MONO,
+                fontWeight: 700,
+                fontSize: 16,
+              }}
             >
-              LIVE
+              B
+            </div>
+            <span
+              style={{
+                fontFamily: MONO,
+                fontWeight: 700,
+                fontSize: 16,
+                color: "#ffffff",
+                letterSpacing: 0.2,
+              }}
+            >
+              BaobabAI
             </span>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                marginLeft: 4,
+              }}
+            >
+              <span
+                className="pulse-dot"
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: "50%",
+                  background: "#2ecc71",
+                  display: "inline-block",
+                }}
+              />
+              <span
+                style={{
+                  fontFamily: MONO,
+                  fontSize: 11,
+                  color: "#2ecc71",
+                  letterSpacing: 1.2,
+                  fontWeight: 700,
+                }}
+              >
+                LIVE
+              </span>
+            </div>
+          </div>
+
+          <div
+            style={{
+              background: "#2ecc71",
+              color: "#050e07",
+              padding: "4px 12px",
+              borderRadius: 20,
+              fontFamily: MONO,
+              fontSize: 11,
+              fontWeight: 700,
+              whiteSpace: "nowrap",
+              maxWidth: "50vw",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+            }}
+          >
+            {language}
           </div>
         </div>
       </header>
 
-      {/* Language selector */}
-      <div className="border-b border-white/5">
-        <div className="mx-auto w-full max-w-3xl">
-          <div className="no-scrollbar overflow-x-auto px-4 sm:px-6 py-3">
-            <div className="flex gap-2 w-max">
-              {LANGUAGES.map((lang) => {
-                const selected = lang === language;
-                return (
-                  <button
-                    key={lang}
-                    type="button"
-                    onClick={() => setLanguage(lang)}
-                    className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs sm:text-sm border transition-colors"
-                    style={
-                      selected
-                        ? {
-                            backgroundColor: "#2ecc71",
-                            color: "#050e07",
-                            borderColor: "#2ecc71",
-                            fontFamily: "var(--font-space-mono)",
-                          }
-                        : {
-                            backgroundColor: "transparent",
-                            color: "#ffffff",
-                            borderColor: "#2ecc71",
-                            fontFamily: "var(--font-space-mono)",
-                          }
-                    }
-                  >
-                    {lang}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Chat window */}
-      <div className="flex-1 overflow-hidden">
+      {/* LANGUAGE SELECTOR */}
+      <div
+        style={{
+          flexShrink: 0,
+          background: "#050e07",
+          borderBottom: "1px solid rgba(46,204,113,0.15)",
+        }}
+      >
         <div
-          ref={scrollRef}
-          className="h-full overflow-y-auto"
-          style={{ fontFamily: "var(--font-inter)" }}
+          className="no-scrollbar"
+          style={{
+            maxWidth: 700,
+            margin: "0 auto",
+            overflowX: "auto",
+            padding: "12px 16px",
+          }}
         >
-          <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 py-6 flex flex-col gap-4">
-            {messages.map((m, i) => (
-              <MessageBubble key={i} message={m} />
-            ))}
-            {loading && <LoadingBubble />}
+          <div style={{ display: "flex", gap: 8, width: "max-content" }}>
+            {LANGUAGES.map((lang) => {
+              const selected = lang === language;
+              const hovered = hoveredPill === lang;
+              return (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setLanguage(lang)}
+                  onMouseEnter={() => setHoveredPill(lang)}
+                  onMouseLeave={() => setHoveredPill(null)}
+                  style={{
+                    padding: "6px 14px",
+                    borderRadius: 20,
+                    fontSize: 13,
+                    fontFamily: MONO,
+                    whiteSpace: "nowrap",
+                    cursor: "pointer",
+                    transition: "all 0.15s ease",
+                    background: selected ? "#2ecc71" : "transparent",
+                    color: selected
+                      ? "#050e07"
+                      : hovered
+                        ? "#ffffff"
+                        : "#888888",
+                    border: selected
+                      ? "1px solid #2ecc71"
+                      : hovered
+                        ? "1px solid rgba(46,204,113,0.7)"
+                        : "1px solid rgba(46,204,113,0.3)",
+                    fontWeight: selected ? 700 : 400,
+                  }}
+                >
+                  {lang}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      {/* Input bar */}
-      <div className="sticky bottom-0 border-t border-white/5 bg-[#050e07]/95 backdrop-blur">
-        <div className="mx-auto w-full max-w-3xl px-4 sm:px-6 py-3">
-          <div className="flex gap-2 items-center">
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={onKeyDown}
-              disabled={loading}
-              placeholder={`Type in ${language}...`}
-              className="flex-1 rounded-full bg-white/5 border border-white/10 px-4 py-3 text-sm outline-none transition-colors disabled:opacity-50 focus:border-[#2ecc71] focus:bg-white/[0.07] placeholder-white/40"
-              style={{ fontFamily: "var(--font-inter)" }}
-            />
-            <button
-              type="button"
-              onClick={sendMessage}
-              disabled={loading || !input.trim()}
-              className="rounded-full px-5 py-3 text-sm font-semibold transition-opacity disabled:opacity-50"
-              style={{
-                backgroundColor: "#2ecc71",
-                color: "#050e07",
-                fontFamily: "var(--font-space-mono)",
-              }}
-            >
-              Send
-            </button>
-          </div>
+      {/* CHAT AREA */}
+      <div
+        ref={scrollRef}
+        className="chat-scroll"
+        style={{
+          flex: 1,
+          overflowY: "auto",
+          background: "#050e07",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 700,
+            margin: "0 auto",
+            padding: "20px 16px",
+            display: "flex",
+            flexDirection: "column",
+            gap: 16,
+          }}
+        >
+          {messages.map((m, i) => (
+            <MessageBubble key={i} message={m} />
+          ))}
+          {loading && <LoadingBubble />}
+        </div>
+      </div>
+
+      {/* INPUT BAR */}
+      <div
+        style={{
+          height: 80,
+          flexShrink: 0,
+          background: "#050e07",
+          borderTop: "1px solid rgba(46,204,113,0.15)",
+          padding: 16,
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 700,
+            margin: "0 auto",
+            display: "flex",
+            alignItems: "center",
+          }}
+        >
+          <ChatInput
+            inputRef={inputRef}
+            value={input}
+            onChange={setInput}
+            onKeyDown={onKeyDown}
+            disabled={loading}
+            placeholder={`Type your message in ${language}...`}
+          />
+          <button
+            type="button"
+            onClick={sendMessage}
+            disabled={loading || !input.trim()}
+            style={{
+              background: "#2ecc71",
+              color: "#050e07",
+              border: "none",
+              borderRadius: 24,
+              padding: "12px 24px",
+              fontWeight: 700,
+              fontFamily: MONO,
+              fontSize: 13,
+              cursor: loading || !input.trim() ? "not-allowed" : "pointer",
+              marginLeft: 10,
+              opacity: loading || !input.trim() ? 0.4 : 1,
+              transition: "opacity 0.15s ease",
+            }}
+          >
+            SEND
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
+function ChatInput({
+  inputRef,
+  value,
+  onChange,
+  onKeyDown,
+  disabled,
+  placeholder,
+}: {
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  value: string;
+  onChange: (v: string) => void;
+  onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  disabled: boolean;
+  placeholder: string;
+}) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <input
+      ref={inputRef}
+      type="text"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={onKeyDown}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      disabled={disabled}
+      placeholder={placeholder}
+      style={{
+        flex: 1,
+        background: "rgba(255,255,255,0.04)",
+        border: `1px solid ${focused ? "#2ecc71" : "rgba(46,204,113,0.2)"}`,
+        borderRadius: 24,
+        padding: "12px 20px",
+        color: "#ffffff",
+        fontFamily: SANS,
+        fontSize: 14,
+        outline: "none",
+        transition: "border-color 0.15s ease",
+        opacity: disabled ? 0.6 : 1,
+        width: "100%",
+        minWidth: 0,
+      }}
+    />
+  );
+}
+
 function MessageBubble({ message }: { message: Message }) {
   if (message.role === "user") {
     return (
-      <div className="flex justify-end">
+      <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <div
-          className="max-w-[80%] rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed"
-          style={{ backgroundColor: "#2ecc71", color: "#050e07" }}
+          style={{
+            background: "#2ecc71",
+            color: "#050e07",
+            padding: "10px 16px",
+            borderRadius: "18px 18px 4px 18px",
+            maxWidth: "75%",
+            fontFamily: SANS,
+            fontSize: 14,
+            lineHeight: 1.6,
+            wordBreak: "break-word",
+            whiteSpace: "pre-wrap",
+          }}
         >
           {message.content}
         </div>
@@ -228,20 +425,22 @@ function MessageBubble({ message }: { message: Message }) {
   }
 
   return (
-    <div className="flex justify-start items-end gap-2">
+    <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+      <Avatar />
       <div
-        className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
         style={{
-          backgroundColor: "#2ecc71",
-          color: "#050e07",
-          fontFamily: "var(--font-space-mono)",
+          background: "rgba(46,204,113,0.06)",
+          border: "1px solid rgba(46,204,113,0.1)",
+          color: "#e0e0e0",
+          padding: "10px 16px",
+          borderRadius: "18px 18px 18px 4px",
+          maxWidth: "75%",
+          fontFamily: SANS,
+          fontSize: 14,
+          lineHeight: 1.6,
+          wordBreak: "break-word",
+          whiteSpace: "pre-wrap",
         }}
-      >
-        B
-      </div>
-      <div
-        className="max-w-[80%] rounded-2xl rounded-bl-md px-4 py-2.5 text-sm leading-relaxed text-white"
-        style={{ backgroundColor: "rgba(46,204,113,0.08)" }}
       >
         {message.content}
       </div>
@@ -251,34 +450,59 @@ function MessageBubble({ message }: { message: Message }) {
 
 function LoadingBubble() {
   return (
-    <div className="flex justify-start items-end gap-2">
+    <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+      <Avatar />
       <div
-        className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold"
         style={{
-          backgroundColor: "#2ecc71",
-          color: "#050e07",
-          fontFamily: "var(--font-space-mono)",
+          background: "rgba(46,204,113,0.06)",
+          border: "1px solid rgba(46,204,113,0.1)",
+          padding: "14px 16px",
+          borderRadius: "18px 18px 18px 4px",
+          display: "flex",
+          gap: 6,
+          alignItems: "center",
         }}
       >
-        B
+        {[0, 0.15, 0.3].map((delay) => (
+          <span
+            key={delay}
+            className="typing-dot"
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: "#2ecc71",
+              opacity: 0.6,
+              display: "inline-block",
+              animationDelay: `${delay}s`,
+            }}
+          />
+        ))}
       </div>
-      <div
-        className="rounded-2xl rounded-bl-md px-4 py-3 flex gap-1.5 items-center"
-        style={{ backgroundColor: "rgba(46,204,113,0.08)" }}
-      >
-        <span
-          className="inline-block w-2 h-2 rounded-full bounce-dot"
-          style={{ backgroundColor: "#2ecc71", animationDelay: "0s" }}
-        />
-        <span
-          className="inline-block w-2 h-2 rounded-full bounce-dot"
-          style={{ backgroundColor: "#2ecc71", animationDelay: "0.15s" }}
-        />
-        <span
-          className="inline-block w-2 h-2 rounded-full bounce-dot"
-          style={{ backgroundColor: "#2ecc71", animationDelay: "0.3s" }}
-        />
-      </div>
+    </div>
+  );
+}
+
+function Avatar() {
+  return (
+    <div
+      style={{
+        width: 32,
+        height: 32,
+        borderRadius: "50%",
+        background: "rgba(46,204,113,0.15)",
+        border: "1px solid rgba(46,204,113,0.3)",
+        color: "#2ecc71",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontFamily: MONO,
+        fontSize: 14,
+        fontWeight: 700,
+        flexShrink: 0,
+      }}
+    >
+      B
     </div>
   );
 }
