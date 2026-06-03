@@ -72,7 +72,7 @@ export default function Page() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          prompt,
+          prompt: `You are BaobabAI. The user is speaking ${language}. You MUST respond ONLY in ${language}. Never switch to another language. User message: ${prompt}`,
           language,
           max_new_tokens: 300,
         }),
