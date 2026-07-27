@@ -29,7 +29,7 @@ const API_URL =
   "https://okaforpascal40--baobabai-api-fastapi-app.modal.run/chat";
 
 const ERROR_MSG =
-  "BaobabAI is waking up... please try again in a moment 🌿";
+  "BaobabAI is loading (first message takes ~60 seconds)... please wait 🌿";
 const WELCOME_MSG =
   "Ndewo! I am BaobabAI — Africa's first continental AI. Send me a message in any of the 20 African languages.";
 
@@ -67,6 +67,9 @@ export default function Page() {
     setInput("");
     setLoading(true);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 120000);
+
     try {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -76,7 +79,9 @@ export default function Page() {
           language,
           max_new_tokens: 300,
         }),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
 
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
@@ -91,6 +96,7 @@ export default function Page() {
         { role: "assistant", content: ERROR_MSG },
       ]);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
       requestAnimationFrame(() => inputRef.current?.focus());
     }
